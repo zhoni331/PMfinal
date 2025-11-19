@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Project Manager - Управление учебными проектами</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>📚 Project Manager</h1>
+            <p>Система сопровождения учебных проектов</p>
+        </header>
+
+        <main>
+            <section class="projects-section">
+                <div class="section-header">
+                    <h2>Ваши проекты</h2>
+                    <button class="btn btn-primary" onclick="openCreateProjectModal()">+ Новый проект</button>
+                </div>
+
+                <div id="projectsList" class="projects-grid">
+                    <!-- Проекты загружаются здесь -->
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Modal для создания проекта -->
+    <div id="createProjectModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeCreateProjectModal()">&times;</span>
+            <h2>Создать новый проект</h2>
+            <form id="createProjectForm">
+                <div class="form-group">
+                    <label for="projectName">Название проекта:</label>
+                    <input type="text" id="projectName" required>
+                </div>
+                <div class="form-group">
+                    <label for="projectSubject">Предмет:</label>
+                    <input type="text" id="projectSubject" required>
+                </div>
+                <div class="form-group">
+                    <label for="projectDeadline">Дедлайн:</label>
+                    <input type="datetime-local" id="projectDeadline" required>
+                </div>
+                <div class="form-group">
+                    <label for="projectDescription">Описание:</label>
+                    <textarea id="projectDescription"></textarea>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="closeCreateProjectModal()">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Создать</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

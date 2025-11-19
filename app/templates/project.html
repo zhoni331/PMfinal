@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проект - Project Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/project.css') }}">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <a href="/" class="back-link">← Вернуться к проектам</a>
+            <h1 id="projectTitle">Загрузка...</h1>
+        </header>
+
+        <main class="project-main">
+            <!-- Вкладки навигации -->
+            <div class="tabs">
+                <button class="tab-button active" data-tab="overview">Обзор</button>
+                <button class="tab-button" data-tab="tasks">Задачи</button>
+                <button class="tab-button" data-tab="chat">Чат-бот</button>
+                <button class="tab-button" data-tab="files">Файлы</button>
+                <button class="tab-button" data-tab="reminders">Напоминания</button>
+            </div>
+
+            <!-- TAB: Обзор -->
+            <div id="overview" class="tab-content active">
+                <section class="overview-section">
+                    <div class="project-info">
+                        <div class="info-item">
+                            <span class="label">Предмет:</span>
+                            <span id="projectSubject">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">Дедлайн:</span>
+                            <span id="projectDeadline">-</span>
+                        </div>
+                        <div class="info-item">
+                            <span class="label">Описание:</span>
+                            <span id="projectDescription">-</span>
+                        </div>
+                    </div>
+
+                    <div class="progress-section">
+                        <h3>Прогресс выполнения</h3>
+                        <div class="progress-bar">
+                            <div id="progressFill" class="progress-fill"></div>
+                        </div>
+                        <p id="progressText">Загрузка...</p>
+                    </div>
+
+                    <div class="report-structure">
+                        <h3>Структура отчёта</h3>
+                        <button class="btn btn-primary" onclick="generateReportStructure()">Сгенерировать</button>
+                        <div id="reportStructureContent" class="content-box">
+                            <p class="placeholder">Нажмите кнопку для генерации структуры отчёта</p>
+                        </div>
+                    </div>
+
+                    <div class="action-buttons">
+                        <button class="btn btn-secondary" onclick="openEditProjectModal()">Редактировать</button>
+                        <button class="btn btn-danger" onclick="deleteProject()">Удалить проект</button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- TAB: Задачи -->
+            <div id="tasks" class="tab-content">
+                <section class="tasks-section">
+                    <div class="section-header">
+                        <h3>Чек-лист задач</h3>
+                        <button class="btn btn-primary" onclick="openAddTaskModal()">+ Добавить задачу</button>
+                    </div>
+
+                    <div id="tasksList" class="tasks-list">
+                        <p class="placeholder">Загрузка...</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- TAB: Чат-бот -->
+            <div id="chat" class="tab-content">
+                <section class="chat-section">
+                    <div id="chatMessages" class="chat-messages">
+                        <div class="system-message">
+                            <p>Привет! 👋 Я помощник для вашего учебного проекта. Спрашивайте о теории, помощи с отчётом, примерах кода и формул!</p>
+                        </div>
+                    </div>
+                    <div class="chat-input-area">
+                        <form id="chatForm" onsubmit="sendMessage(event)">
+                            <input type="text" id="chatInput" placeholder="Задайте вопрос..." required>
+                            <button type="submit" class="btn btn-primary">Отправить</button>
+                        </form>
+                    </div>
+
+                    <div class="ai-tools">
+                        <h4>Вспомогательные инструменты:</h4>
+                        <button class="btn btn-secondary" onclick="openFormulaModal()">Примеры формул</button>
+                    </div>
+                </section>
+            </div>
+
+            <!-- TAB: Файлы -->
+            <div id="files" class="tab-content">
+                <section class="files-section">
+                    <div class="section-header">
+                        <h3>Файлы проекта</h3>
+                        <label class="btn btn-primary">
+                            📤 Загрузить файл
+                            <input type="file" id="fileInput" style="display:none;" onchange="uploadFile(event)">
+                        </label>
+                    </div>
+
+                    <div id="filesList" class="files-list">
+                        <p class="placeholder">Файлы отсутствуют</p>
+                    </div>
+                </section>
+            </div>
+
+            <!-- TAB: Напоминания -->
+            <div id="reminders" class="tab-content">
+                <section class="reminders-section">
+                    <h3>Напоминания о дедлайнах</h3>
+                    <div id="remindersList" class="reminders-list">
+                        <p class="placeholder">Загрузка...</p>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal для редактирования проекта -->
+    <div id="editProjectModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeEditProjectModal()">&times;</span>
+            <h2>Редактировать проект</h2>
+            <form id="editProjectForm">
+                <div class="form-group">
+                    <label for="editProjectName">Название:</label>
+                    <input type="text" id="editProjectName" required>
+                </div>
+                <div class="form-group">
+                    <label for="editProjectSubject">Предмет:</label>
+                    <input type="text" id="editProjectSubject" required>
+                </div>
+                <div class="form-group">
+                    <label for="editProjectDeadline">Дедлайн:</label>
+                    <input type="datetime-local" id="editProjectDeadline" required>
+                </div>
+                <div class="form-group">
+                    <label for="editProjectDescription">Описание:</label>
+                    <textarea id="editProjectDescription"></textarea>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="closeEditProjectModal()">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Сохранить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal для добавления задачи -->
+    <div id="addTaskModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeAddTaskModal()">&times;</span>
+            <h2>Добавить задачу</h2>
+            <form id="addTaskForm">
+                <div class="form-group">
+                    <label for="taskTitle">Название задачи:</label>
+                    <input type="text" id="taskTitle" required>
+                </div>
+                <div class="form-group">
+                    <label for="taskDescription">Описание:</label>
+                    <textarea id="taskDescription"></textarea>
+                </div>
+                <div class="modal-buttons">
+                    <button type="button" class="btn btn-secondary" onclick="closeAddTaskModal()">Отмена</button>
+                    <button type="submit" class="btn btn-primary">Добавить</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal для примеров формул -->
+    <div id="formulaModal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeFormulaModal()">&times;</span>
+            <h2>Примеры формул</h2>
+            <form id="formulaForm" onsubmit="getFormulaExamples(event)">
+                <div class="form-group">
+                    <label for="formulaTopic">Тема:</label>
+                    <input type="text" id="formulaTopic" placeholder="Введите тему..." required>
+                </div>
+                <button type="submit" class="btn btn-primary">Получить примеры</button>
+            </form>
+            <div id="formulaContent" class="content-box" style="margin-top: 20px;"></div>
+        </div>
+    </div>
+
+    <script>
+        const projectId = {{ project_id }};
+    </script>
+    <script src="{{ url_for('static', filename='js/project.js') }}"></script>
+</body>
+</html>
